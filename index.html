@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Métronome Web Avancé</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="metronome-card">
+      <!-- Bandeau supérieur inspiré du design "DELE" -->
+        <div class="top-bar">
+        <!-- Ligne supérieure simplifiée : seule l'icône micro est conservée (les libellés ont été retirés) -->
+        <div class="top-bar-row">
+          <div class="top-left">
+            <span class="mic-icon">🎤</span>
+          </div>
+          <!-- Nous supprimons l'indicateur RF en haut à droite pour épurer l'interface -->
+        </div>
+        <!-- Barre lumineuse unique qui clignote à chaque battement -->
+        <div id="light-bar" class="light-bar"></div>
+        <!-- Ligne inférieure avec l'affichage du tempo et le statut LED -->
+        <div class="status-row">
+          <div class="reduction">
+            <!-- Affichage du BPM actuel -->
+            <span class="reduction-label">Tempo</span>
+            <span class="reduction-value"><span id="bpm-display">120</span> bpm</span>
+          </div>
+          <div class="status-indicator">
+            <span id="active-led" class="led"></span>
+            <span id="status-text">Ready</span>
+          </div>
+        </div>
+      </div>
+      <!-- Section dédiée au cadran, intégrée dans une zone concave -->
+      <div class="knob-section">
+        <div class="dial-container">
+          <div class="dial">
+            <!-- Aiguille du cadran indiquant le tempo -->
+            <div class="pointer"></div>
+            <!-- Barres verticales pour l'animation locale du clic -->
+            <div class="bars">
+              <span style="height: 40%;"></span>
+              <span style="height: 70%;"></span>
+              <span style="height: 55%;"></span>
+              <span style="height: 80%;"></span>
+              <span style="height: 65%;"></span>
+              <span style="height: 50%;"></span>
+              <span style="height: 75%;"></span>
+              <span style="height: 60%;"></span>
+            </div>
+          </div>
+          <!-- Anneau de points autour du cadran -->
+          <div class="dots-ring">
+          <!-- 60 points répartis uniformément sur le cercle -->
+            <span style="--i: 0"></span>
+            <span style="--i: 1"></span>
+            <span style="--i: 2"></span>
+            <span style="--i: 3"></span>
+            <span style="--i: 4"></span>
+            <span style="--i: 5"></span>
+            <span style="--i: 6"></span>
+            <span style="--i: 7"></span>
+            <span style="--i: 8"></span>
+            <span style="--i: 9"></span>
+            <span style="--i: 10"></span>
+            <span style="--i: 11"></span>
+            <span style="--i: 12"></span>
+            <span style="--i: 13"></span>
+            <span style="--i: 14"></span>
+            <span style="--i: 15"></span>
+            <span style="--i: 16"></span>
+            <span style="--i: 17"></span>
+            <span style="--i: 18"></span>
+            <span style="--i: 19"></span>
+            <span style="--i: 20"></span>
+            <span style="--i: 21"></span>
+            <span style="--i: 22"></span>
+            <span style="--i: 23"></span>
+            <span style="--i: 24"></span>
+            <span style="--i: 25"></span>
+            <span style="--i: 26"></span>
+            <span style="--i: 27"></span>
+            <span style="--i: 28"></span>
+            <span style="--i: 29"></span>
+            <span style="--i: 30"></span>
+            <span style="--i: 31"></span>
+            <span style="--i: 32"></span>
+            <span style="--i: 33"></span>
+            <span style="--i: 34"></span>
+            <span style="--i: 35"></span>
+            <span style="--i: 36"></span>
+            <span style="--i: 37"></span>
+            <span style="--i: 38"></span>
+            <span style="--i: 39"></span>
+            <span style="--i: 40"></span>
+            <span style="--i: 41"></span>
+            <span style="--i: 42"></span>
+            <span style="--i: 43"></span>
+            <span style="--i: 44"></span>
+            <span style="--i: 45"></span>
+            <span style="--i: 46"></span>
+            <span style="--i: 47"></span>
+            <span style="--i: 48"></span>
+            <span style="--i: 49"></span>
+            <span style="--i: 50"></span>
+            <span style="--i: 51"></span>
+            <span style="--i: 52"></span>
+            <span style="--i: 53"></span>
+            <span style="--i: 54"></span>
+            <span style="--i: 55"></span>
+            <span style="--i: 56"></span>
+            <span style="--i: 57"></span>
+            <span style="--i: 58"></span>
+            <span style="--i: 59"></span>
+          </div>
+        </div>
+        <!-- Libellés sous le cadran, inspirés du design de la référence -->
+        <div class="dial-labels">
+          <!-- On renomme le cadran pour coller davantage au design source -->
+          <div class="label-main">TEMPO</div>
+          <div class="label-sub">Métronome avancé</div>
+        </div>
+      </div>
+      <!-- Section des contrôles : tempo, subdivisions, durée, son, boutons, compte à rebours et presets -->
+      <div class="controls-section">
+        <!-- Groupe pour le tempo avec curseur et bouton Tap -->
+        <div class="group bpm-group">
+          <label for="bpm">Tempo</label>
+          <div class="bpm-slider-wrapper">
+            <input type="range" id="bpm" min="30" max="300" value="120" />
+            <span id="bpm-value">120</span>
+            <!-- Bouton Tap Tempo pour ajuster le BPM en tapant -->
+            <button id="tap-tempo-btn" class="tap-btn" title="Tap tempo">Tap</button>
+          </div>
+        </div>
+        <!-- Groupe du rythme : nombre de temps par mesure (beat), affichage de la mesure et valeur de note -->
+        <div class="group options-group">
+          <!-- Entrée Beat : nombre de temps par mesure (modifiable via le clavier) -->
+          <div class="option-item beat-item">
+            <label for="beat-input">Beat</label>
+            <input id="beat-input" type="number" min="1" max="12" value="4" class="beat-input" />
+          </div>
+          <!-- Affichage numérique de la mesure (ex : 4/4) -->
+          <div class="option-item measure-item">
+            <div id="measure-display" class="measure-display">4/4</div>
+          </div>
+          <!-- Bouton Note : indique la valeur de la note (quart de note, croche, double croche) -->
+          <div class="option-item note-item">
+            <label for="note-btn">Note</label>
+            <button id="note-btn" class="note-btn">1/4</button>
+          </div>
+        </div>
+        <!-- Masking group relocated just after the rhythm options -->
+        <div class="group mask-group">
+          <label for="mask-mode">Masking</label>
+          <select id="mask-mode">
+            <option value="none">None</option>
+            <option value="random">Random</option>
+            <option value="cyclic">Cyclic</option>
+          </select>
+          <div class="mask-options" id="mask-probability-group" style="display: none;">
+            <label for="mask-probability">Probability</label>
+            <input type="number" id="mask-probability" min="0" max="1" step="0.05" value="0.5" />
+          </div>
+          <div class="mask-options" id="mask-pattern-group" style="display: none;">
+            <label for="mask-pattern">Pattern</label>
+            <input type="text" id="mask-pattern" value="1101" />
+          </div>
+        </div>
+
+        <!-- Duration group -->
+        <div class="group duration-group">
+          <label for="count-min">Duration (mm:ss)</label>
+          <div class="duration-inputs">
+            <input type="number" id="count-min" min="0" max="59" value="0" />
+            <span>:</span>
+            <input type="number" id="count-sec" min="0" max="59" value="30" />
+          </div>
+        </div>
+        <!-- Sound selection group -->
+        <div class="group sound-group">
+          <label for="sound-select">Sound</label>
+          <select id="sound-select">
+            <option value="sample">Beep (electronic)</option>
+            <option value="oscillator">Click (oscillator)</option>
+          </select>
+        </div>
+
+        <!-- Affichage numérique du compte à rebours (mm:ss) -->
+        <div class="group digital-group">
+          <div id="digital-countdown" class="digital-countdown">00:00</div>
+        </div>
+        <!-- Boutons principaux -->
+        <div class="bottom-buttons">
+          <!-- On conserve le bouton Stop mais on l'affiche en même temps que Start pour harmoniser le layout -->
+          <button id="start-btn" class="circle-btn play-btn">▶</button>
+          <button id="stop-btn" class="circle-btn stop-btn" disabled>■</button>
+        </div>
+        <!-- Presets area -->
+        <div class="group presets-group">
+          <h2>Presets</h2>
+          <div class="preset-row">
+            <input type="text" id="preset-name" placeholder="Preset name" />
+            <button id="save-preset-btn" class="small-btn">Save</button>
+          </div>
+          <div class="preset-row">
+            <label for="preset-select">Load</label>
+            <select id="preset-select">
+              <option value="">-- Select --</option>
+            </select>
+            <button id="delete-preset-btn" class="small-btn">Delete</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
